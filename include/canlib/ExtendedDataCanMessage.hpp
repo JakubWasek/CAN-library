@@ -11,6 +11,10 @@ namespace jw {
 class ExtendedDataCanMessage : public DataCanMessage {
 public:
 
+ExtendedDataCanMessage() : DataCanMessage(0U, 0U, max_ext_id, {}) {
+    m_id_size = 4U;
+}
+
 ExtendedDataCanMessage(uint32_t id, uint8_t dlc, const std::array<uint8_t, max_dlc>& data): 
 DataCanMessage(id, dlc, max_ext_id, data) {
     m_id_size = 4U;
