@@ -1,31 +1,31 @@
 # CAN Library (C++17 / CMake)
 
-Biblioteka C++ do przetwarzania, walidacji, filtrowania i nadawania ramek protokołu CAN 2.0A / 2.0B oraz ramek diagnostycznych (OBD-II / UDS).
+An embedded-friendly C++17 library for creating, validating, serializing, filtering, and transmitting CAN 2.0A / 2.0B and diagnostic (OBD-II / UDS) frames.
 
-## Struktura projektu
+## Project Structure
 
-- `include/canlib/` – pliki nagłówkowe `.hpp` z dokumentacją Doxygen
-- `src/` – implementacje `.cpp`
-- `examples/main.cpp` – aplikacja demonstracyjna prezentująca działanie biblioteki
-- `docs/` – miejsce na sprawozdanie `.pdf`
+- `include/canlib/` – header files (`.hpp`) with Doxygen documentation
+- `src/` – source files (`.cpp`)
+- `examples/main.cpp` – demo application showcasing the library features
+- `docs/` – project report (`.pdf`)
 
-## Hierarchia klas (3 poziomy dziedziczenia)
+## Class Hierarchy (3 Levels of Inheritance)
 
 ```text
-CanMessage (klasa abstrakcyjna)
- └── DataCanMessage (CAN 2.0A, ID 11-bit)
-      └── ExtendedDataCanMessage (CAN 2.0B, ID 29-bit)
-           └── DiagnosticCanMessage (ramka diagnostyczna OBD-II / UDS)
+CanMessage (abstract base class)
+ └── DataCanMessage (CAN 2.0A, 11-bit ID)
+      └── ExtendedDataCanMessage (CAN 2.0B, 29-bit ID)
+           └── DiagnosticCanMessage (OBD-II / UDS diagnostic frame)
 ```
 
-Dodatkowo:
-- `ICanTransceiver` – interfejs warstwy sprzętowej (HAL), umożliwiający podpięcie np. STM32 bxCAN lub wirtualnej magistrali
-- `VirtualCanBus` – symulator magistrali CAN w pamięci (do uruchamiania na PC)
-- `CanFilter` – programowy filtr akceptacji ramek (ID + maska)
+Additional components:
+- `ICanTransceiver` – hardware abstraction interface (HAL) allowing different backends (e.g., virtual bus on PC or STM32 bxCAN)
+- `VirtualCanBus` – in-memory CAN bus simulator with arbitration and filtering
+- `CanFilter` – software acceptance filter (ID + bitmask)
 
-## Budowanie (CMake + Make)
+## Building (CMake + Make)
 
-### Windows (MinGW)
+### Windows (MinGW / MSYS2)
 ```powershell
 cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
