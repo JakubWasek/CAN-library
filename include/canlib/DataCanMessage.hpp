@@ -10,77 +10,78 @@
 
 namespace jw {
 
+/**
+ * @brief Standard 11-bit CAN 2.0A data frame carrying up to 8 bytes (level 1).
+ */
 class DataCanMessage : public CanMessage {
 public:
+    /** @brief Default constructor creating an empty standard data frame. */
+    DataCanMessage() = default;
 
-DataCanMessage() = default;
+    /**
+     * @brief Parametric constructor for a standard 11-bit CAN data frame.
+     * @param id 11-bit CAN identifier (0..0x7FF).
+     * @param dlc Number of active data bytes (0..8).
+     * @param data Fixed 8-byte payload array.
+     * @throws std::invalid_argument If id > max_std_id or dlc > max_dlc.
+     */
+    DataCanMessage(uint32_t id, uint8_t dlc, const std::array<uint8_t, max_dlc>& data)
+        : CanMessage(id, dlc, max_std_id), m_data(data) {}
 
-DataCanMessage(uint32_t id, uint8_t dlc, const std::array<uint8_t, max_dlc>& data ):
-CanMessage(id , dlc, max_std_id), m_data(data) {
+    bool isExtended() const noexcept override;
 
-}
+    FrameType getType() const noexcept override;
 
-bool isExtended() const noexcept override {
-        return false;
-}
+    std::size_t serialize(uint8_t* buffer, std::size_t buffer_size) const override;
 
-FrameType getType() const noexcept override {
-    return FrameType::DataStandard;
-}
-
-std::size_t serialize(uint8_t* buffer, std::size_t buffer_size) const override {
-    if (buffer == nullptr) {
-        throw std::invalid_argument("ERROR (buffer == nullptr)");
-    }
-    if (buffer_size < m_id_size + 2 + getDLC()) {
-        throw std::out_of_range("ERROR (buffer too small)");
-    }
-
-    for (std::size_t i = m_id_size; i > 0; i--) {
-        buffer[m_id_size - i] = static_cast<uint8_t>(getID() >> 8 * (i - 1));
-    }
-
-    buffer[m_id_size] = static_cast<uint8_t>(getType());
-    buffer[m_id_size + 1] = getDLC();
-
-    for (std::size_t i = 0; i < getDLC(); i++) {
-        buffer[m_id_size + 2 + i] = m_data[i];
+    /**
+     * @brief Returns a read-only reference to the 8-byte payload array.
+     * @return Constant reference to the payload.
+     */
+    constexpr const std::array<uint8_t, max_dlc>& getData() const noexcept {
+        return m_data;
     }
 
-    return m_id_size + 2 + getDLC();
-}
+    /**
+     * @brief Compares two data frames including their payload bytes.
+     * @param other Data frame to compare against.
+     * @return true if header and payload match.
+     */
+    bool operator==(const DataCanMessage& other) const noexcept;
 
-constexpr const std::array<uint8_t, max_dlc>& getData() const noexcept {
-    return m_data;
-}
+    /**
+     * @brief Checks inequality between two data frames.
+     * @param other Data frame to compare against.
+     * @return true if frames differ.
+     */
+    bool operator!=(const DataCanMessage& other) const noexcept;
 
-bool operator==(const DataCanMessage& other) const noexcept {
-    return CanMessage::operator==(other)
-           && m_data == other.m_data;
-}
+    /**
+     * @brief Provides checked read/write access to a payload byte.
+     * @param index Byte index (0..dlc-1).
+     * @return Reference to the payload byte.
+     * @throws std::invalid_argument If index >= getDLC().
+     */
+    uint8_t& operator[](std::size_t index);
 
-bool operator!=(const DataCanMessage& other) const noexcept {
-    return !(*this == other);
-}
-uint8_t& operator[](std::size_t index){
-    if(index >= getDLC()){
-    throw std::invalid_argument("ERROR (out of range)");
-    }
-    return m_data[index];
-}
 protected:
+    uint8_t m_id_size = 2U;
 
-uint8_t m_id_size = 2U;
-
-DataCanMessage(uint32_t id, uint8_t dlc, uint32_t max_allowed_id, const std::array<uint8_t, max_dlc>& data ):
-CanMessage(id , dlc, max_allowed_id), m_data(data) {
-
-}
+    /**
+     * @brief Protected constructor allowing derived classes to pass a custom ID limit.
+     * @param id Frame identifier.
+     * @param dlc Number of active data bytes (0..8).
+     * @param max_allowed_id Upper ID bound (e.g., max_ext_id).
+     * @param data Fixed 8-byte payload array.
+     */
+    DataCanMessage(uint32_t id,
+                   uint8_t dlc,
+                   uint32_t max_allowed_id,
+                   const std::array<uint8_t, max_dlc>& data)
+        : CanMessage(id, dlc, max_allowed_id), m_data(data) {}
 
 private:
-
-std::array<uint8_t, max_dlc> m_data {};
-
+    std::array<uint8_t, max_dlc> m_data {};
 };
 
 }  // namespace jw

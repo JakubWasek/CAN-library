@@ -6,16 +6,16 @@ project(CanLibrary
     LANGUAGES CXX
 )
 
-# Wymagamy standardu C++17 (pelna kompatybilnosc z PC i STM32 arm-none-eabi-g++)
+# Require C++17 (compatible with both desktop GCC/Clang/MSVC and STM32 arm-none-eabi-g++)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Generuj compile_commands.json dla IntelliSense / clangd w VS Code
+# Generate compile_commands.json for IntelliSense / clangd in VS Code
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # ==============================================================================
-# Biblioteka statyczna: canlib
+# Static library: canlib
 # ==============================================================================
 add_library(canlib STATIC
     src/CanMessage.cpp
@@ -32,7 +32,7 @@ target_include_directories(canlib
         $<INSTALL_INTERFACE:include>
 )
 
-# Ostrzezenia kompilatora dla czystego kodu
+# Enable strict compiler warnings
 if(MSVC)
     target_compile_options(canlib PRIVATE /W4)
 else()
@@ -40,7 +40,7 @@ else()
 endif()
 
 # ==============================================================================
-# Aplikacja demonstracyjna (main.cpp)
+# Demo application (examples/main.cpp)
 # ==============================================================================
 option(CANLIB_BUILD_EXAMPLES "Build example application (examples/main.cpp)" ON)
 
